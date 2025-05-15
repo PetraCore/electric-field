@@ -16,7 +16,7 @@ class Body:
             path_color:tuple[int, int, int] = __COLOR
     ):
         self.position = position
-        self.velocity = velocity
+        self.last_position = (position[0] - velocity[0], position[1] - velocity[1])
         self.mass = mass
         self.path_color = path_color
         self.path = []
@@ -24,7 +24,7 @@ class Body:
     def __eq__(self, other):
         if self.position != other.position:
             return False
-        if self.velocity != other.velocity:
+        if self.last_position != other.last_position:
             return False
         if self.mass != other.mass:
             return False
@@ -40,8 +40,13 @@ class Body:
     def apply_force(self, force: tuple[float, float]):
         self.update_path()
         acceleration = (force[0] / self.mass, force[1] / self.mass)
-        self.velocity = (self.velocity[0] + acceleration[0], self.velocity[1] + acceleration[1])
-        self.position = (self.position[0] + self.velocity[0], self.position[1] + self.velocity[1])
+
+        (pos_x, pos_y) = self.position
+        pos_x = 2*pos_x - self.last_position[0] + acceleration[0]
+        pos_y = 2*pos_y - self.last_position[1] + acceleration[1]
+
+        self.last_position = self.position
+        self.position = (pos_x, pos_y)
 
     def draw(self, screen: pygame.Surface, offset: tuple[int, int]):
         pygame.draw.circle(
