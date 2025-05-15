@@ -1,0 +1,57 @@
+# external modules
+import pygame.draw
+
+
+class Body:
+    __COLOR = (0,0,0)
+    __RADIUS = 5
+    __PATH_RADIUS = __RADIUS / 3
+    __PATH_LENGTH = 200
+
+    def __init__(
+            self,
+            position:tuple[float, float],
+            velocity:tuple[float, float],
+            mass:float,
+            path_color:tuple[int, int, int] = __COLOR
+    ):
+        self.position = position
+        self.velocity = velocity
+        self.mass = mass
+        self.path_color = path_color
+        self.path = []
+
+    def __eq__(self, other):
+        if self.position != other.position:
+            return False
+        if self.velocity != other.velocity:
+            return False
+        if self.mass != other.mass:
+            return False
+        if self.path_color != other.path_color:
+            return False
+        return True
+
+    def update_path(self):
+        if len(self.path) > self.__PATH_LENGTH:
+            self.path.pop(0)
+        self.path.append(self.position)
+
+    def apply_force(self, force: tuple[float, float]):
+        self.update_path()
+        acceleration = (force[0] / self.mass, force[1] / self.mass)
+        self.velocity = (self.velocity[0] + acceleration[0], self.velocity[1] + acceleration[1])
+        self.position = (self.position[0] + self.velocity[0], self.position[1] + self.velocity[1])
+
+    def draw(self, screen: pygame.Surface, offset: tuple[int, int]):
+        pygame.draw.circle(
+            screen,
+            self.__COLOR,
+            (int(self.position[0]) - offset[0], int(self.position[1]) + offset[1]),
+            self.__RADIUS)
+        for position in self.path:
+            pygame.draw.circle(
+                screen,
+                self.path_color,
+                (int(position[0]) - offset[0], int(position[1]) + offset[1]),
+                self.__PATH_RADIUS)
