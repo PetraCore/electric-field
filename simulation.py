@@ -17,12 +17,13 @@ class Simulation:
         for body in bodies:
             self.bodies.append(body)
 
-    def remove_body(self) -> body.Body:
+    def remove_body(self) -> body.Body | None:
         try:
             removed = self.bodies.pop()
             return removed
         except IndexError:
             print("Simulation: No more bodies to remove!")
+            return None
 
     def calculate_gravitational_force(
         self,
