@@ -115,7 +115,7 @@ while running:
 
     # simulation
     if not paused:
-        simulation.run()
+        simulation.step()
     else:
         screen.blit(msg_paused, pos_paused)
 

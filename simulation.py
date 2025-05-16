@@ -1,4 +1,5 @@
 # external modules
+from collections.abc import Callable
 import pygame.draw
 import math
 
@@ -54,18 +55,41 @@ class Simulation:
 
         return force_x, force_y
 
-    def apply_gravitational_net_force(self, body: body.Body) -> None:
+    def calculate_net_force(
+            self,
+            body: body.Body,
+            force_calculator: Callable[[body.Body, body.Body], tuple[float, float]]
+    ) -> tuple[float, float]:
+
         net_force = (0, 0)
         for other_body in self.bodies:
             if other_body == body:
                 continue
-            gravitational_force = self.calculate_gravitational_force(body, other_body)
+            gravitational_force = force_calculator(body, other_body)
             net_force = (net_force[0] + gravitational_force[0], net_force[1] + gravitational_force[1])
-        body.apply_force(net_force)
 
-    def run (self):
-        for body in self.bodies:
-            self.apply_gravitational_net_force(body)
+        return net_force
+
+    def calculate_net_forces(
+        self,
+        force_calculator: Callable[[body.Body, body.Body], tuple[float, float]]
+    ) -> list[tuple[float, float]]:
+
+        net_forces = []
+        for b in self.bodies:
+            net_force = self.calculate_net_force(b, force_calculator)
+            net_forces.append(net_force)
+
+        return net_forces
+
+    def step (self):
+        # calculate each force before moving bodies
+        net_forces = self.calculate_net_forces(self.calculate_gravitational_force)
+
+        # apply each force at the same time
+        length = min(len(self.bodies), len(net_forces))
+        for i in range(length):
+            self.bodies[i].apply_force(net_forces[i])
 
     def draw(self, screen: pygame.Surface, offset: tuple[int, int]):
         for body in self.bodies:
