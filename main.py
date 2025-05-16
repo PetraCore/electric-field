@@ -87,19 +87,36 @@ while running:
     # poll for events
     for event in pygame.event.get():
         match event.type:
+
             case pygame.QUIT:
                 running = False
+
             case pygame.KEYDOWN:
                 if event.key == C_PAUSE:
                     paused = not paused
                 if event.key == C_REMOVE_BODY:
                     simulation.remove_body()
+
+            case pygame.MOUSEBUTTONDOWN:
+                (prev_mouse_x, prev_mouse_y) = pygame.mouse.get_pos()
+
             case pygame.MOUSEBUTTONUP:
                 body_count = len(simulation.bodies)
                 if body_count < MAX_BODIES:
                     (mouse_x, mouse_y) = pygame.mouse.get_pos()
-                    position = (mouse_x + offset_x, mouse_y - offset_y)
-                    new_body = body.Body(position, (0, 0), MASS, COLORS[body_count])
+
+                    print(prev_mouse_x)
+                    # if undefined, assign value
+                    try:
+                        prev_mouse_x
+                        prev_mouse_y
+                    except NameError:
+                        prev_mouse_x = mouse_x
+                        prev_mouse_y = mouse_y
+
+                    position = (prev_mouse_x + offset_x, prev_mouse_y - offset_y)
+                    velocity = ((mouse_x - prev_mouse_x)/200, (mouse_y - prev_mouse_y)/200)
+                    new_body = body.Body(position, velocity, MASS, COLORS[body_count])
                     simulation.add_body(new_body)
 
     # drawing
