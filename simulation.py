@@ -36,6 +36,9 @@ class Simulation:
 
         distance = (dx**2 + dy**2) ** (1/2)
 
+        if distance <= 0:
+            return 0,0
+
         # apply the formula
         force = (self.gravity * b1.mass * b2.mass) / (distance ** 2)
 
