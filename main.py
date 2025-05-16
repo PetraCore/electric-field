@@ -30,6 +30,7 @@ MAGENTA = (255, 0, 255)
 YELLOW = (255, 255, 0)
 ORANGE = (255, 128, 0)
 BLACK = (0, 0, 0)
+GREY = (128, 128, 128, 128)
 COLORS = [RED, GREEN, BLUE, CYAN, MAGENTA, YELLOW, ORANGE]
 
 # simulation constants
@@ -49,6 +50,10 @@ simulation = simulation.Simulation(GRAVITY, [body1, body2, body3])
 offset_x = 0
 offset_y = 0
 available_colors = COLORS[3:]
+
+# simulation states
+spawning_body = False
+bodies_available = len(simulation.bodies) < MAX_BODIES
 
 # pygame setup
 icon = pygame.image.load("icon.svg")
@@ -87,8 +92,8 @@ while running:
 
     # poll for events
     for event in pygame.event.get():
-        match event.type:
 
+        match event.type:
             case pygame.QUIT:
                 running = False
 
@@ -99,16 +104,18 @@ while running:
                     removed = simulation.remove_body()
                     if removed is not None:
                         available_colors.insert(0, removed.path_color)
+                        bodies_available = len(simulation.bodies) < MAX_BODIES
 
             case pygame.MOUSEBUTTONDOWN:
+                spawning_body = True
                 (prev_mouse_x, prev_mouse_y) = pygame.mouse.get_pos()
 
             case pygame.MOUSEBUTTONUP:
-                body_count = len(simulation.bodies)
-                if body_count < MAX_BODIES:
+                spawning_body = False
+
+                if bodies_available:
                     (mouse_x, mouse_y) = pygame.mouse.get_pos()
 
-                    print(prev_mouse_x)
                     # if undefined, assign value
                     try:
                         prev_mouse_x
@@ -120,8 +127,11 @@ while running:
                     position = (prev_mouse_x + offset_x, prev_mouse_y - offset_y)
                     velocity = ((mouse_x - prev_mouse_x)/200, (mouse_y - prev_mouse_y)/200)
                     color = available_colors.pop(0)
+
                     new_body = body.Body(position, velocity, MASS, color)
                     simulation.add_body(new_body)
+
+                    bodies_available = len(simulation.bodies) < MAX_BODIES
 
     # drawing
     screen.fill("white")
@@ -133,6 +143,14 @@ while running:
     msg_stats = small_font.render(stats, True, FONT_COLOR)
     pos_stats = msg_stats.get_rect(center=(msg_stats.get_width() // 2, msg_stats.get_height() // 2))
     screen.blit(msg_stats, pos_stats)
+
+    # body preview
+    if bodies_available:
+        if not spawning_body:
+            pygame.draw.circle(screen, GREY, (mouse_x, mouse_y), 5)
+        else:
+            pygame.draw.circle(screen, GREY, (prev_mouse_x, prev_mouse_y), 5)
+            pygame.draw.line(screen, GREY, (prev_mouse_x, prev_mouse_y), (mouse_x, mouse_y), 2)
 
     # simulation
     if not paused:
