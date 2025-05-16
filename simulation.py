@@ -8,7 +8,6 @@ import body
 
 
 class Simulation:
-    __SAFE_GUARD_DISTANCE = 40
 
     def __init__(self, gravity: float, bodies: list[body.Body]):
         self.gravity = gravity
@@ -37,14 +36,6 @@ class Simulation:
 
         distance = (dx**2 + dy**2) ** (1/2)
 
-        # Since we are working in discrete time, the law of conservation of motion does not apply.
-        # This results in odd behaviour, where two bodies create energy and launch themselves off in the distance.
-        # To mitigate this issue, we can "turn off" gravity at low distances, where it is most critical.
-        # This approach obviously yields inaccurate results. In the long run bodies still create energy and break
-        # the simulation. However, it does showcase the chaotic behaviour of n-body systems quite well.
-        if distance < self.__SAFE_GUARD_DISTANCE:
-            return 0, 0
-
         # apply the formula
         force = (self.gravity * b1.mass * b2.mass) / (distance ** 2)
 
@@ -54,6 +45,53 @@ class Simulation:
         force_y = force * math.sin(angle)
 
         return force_x, force_y
+
+    @staticmethod
+    def elastic_collision(b1: body.Body, b2: body.Body, restitution: float = 1):
+        # translate tuples to pygame vectors
+        r1 = pygame.math.Vector2(b1.position)
+        r2 = pygame.math.Vector2(b2.position)
+        last_r1 = pygame.math.Vector2(b1.last_position)
+        last_r2 = pygame.math.Vector2(b2.last_position)
+
+        # calculate velocities
+        v1 = r1 - last_r1
+        v2 = r2 - last_r2
+
+        # calculate relative velocities
+        v12 = v1 - v2
+        v21 = v2 - v1
+        r12 = r1 - r2
+        r21 = r2 - r1
+
+        # avoid division by 0
+        if r12.length_squared() <= 0:
+            return
+
+        # calculate velocities after collision
+        new_v1 = v1 - r12 * (v12.dot(r12) / r12.length_squared()) * (2 * b2.mass / (b1.mass + b2.mass))
+        new_v2 = v2 - r21 * (v21.dot(r21) / r21.length_squared()) * (2 * b1.mass / (b1.mass + b2.mass))
+
+        # update positions
+        b1.position = tuple(r1 + new_v1)
+        b2.position = tuple(r2 + new_v2)
+        b1.last_position = tuple(r1)
+        b2.last_position = tuple(r2)
+
+    def detect_collisions(self, b1: body.Body):
+        for b2 in self.bodies:
+            if b1 == b2:
+                continue
+
+            dx = b2.position[0] - b1.position[0]
+            dy = b2.position[1] - b1.position[1]
+            distance = (dx ** 2 + dy ** 2) ** (1 / 2)
+
+            if distance <= 0:
+                continue
+
+            if distance <= (b1.radius + b2.radius):
+                self.elastic_collision(b1, b2)
 
     def calculate_net_force(
             self,
@@ -90,6 +128,7 @@ class Simulation:
         length = min(len(self.bodies), len(net_forces))
         for i in range(length):
             self.bodies[i].apply_force(net_forces[i])
+            self.detect_collisions(self.bodies[i])
 
     def draw(self, screen: pygame.Surface, offset: tuple[int, int]):
         for body in self.bodies:

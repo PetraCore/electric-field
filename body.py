@@ -18,6 +18,7 @@ class Body:
         self.position = position
         self.last_position = (position[0] - velocity[0], position[1] - velocity[1])
         self.mass = mass
+        self.radius = self.__RADIUS
         self.path_color = path_color
         self.path = []
 
