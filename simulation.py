@@ -47,7 +47,7 @@ class Simulation:
         return force_x, force_y
 
     @staticmethod
-    def elastic_collision(b1: body.Body, b2: body.Body, restitution: float = 1):
+    def elastic_collision(b1: body.Body, b2: body.Body):
         # translate tuples to pygame vectors
         r1 = pygame.math.Vector2(b1.position)
         r2 = pygame.math.Vector2(b2.position)
