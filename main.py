@@ -48,6 +48,7 @@ body3 = body.Body((521, 274), (0,0), MASS, BLUE)
 simulation = simulation.Simulation(GRAVITY, [body1, body2, body3])
 offset_x = 0
 offset_y = 0
+available_colors = COLORS[3:]
 
 # pygame setup
 icon = pygame.image.load("icon.svg")
@@ -95,7 +96,9 @@ while running:
                 if event.key == C_PAUSE:
                     paused = not paused
                 if event.key == C_REMOVE_BODY:
-                    simulation.remove_body()
+                    removed = simulation.remove_body()
+                    if removed is not None:
+                        available_colors.insert(0, removed.path_color)
 
             case pygame.MOUSEBUTTONDOWN:
                 (prev_mouse_x, prev_mouse_y) = pygame.mouse.get_pos()
@@ -116,7 +119,8 @@ while running:
 
                     position = (prev_mouse_x + offset_x, prev_mouse_y - offset_y)
                     velocity = ((mouse_x - prev_mouse_x)/200, (mouse_y - prev_mouse_y)/200)
-                    new_body = body.Body(position, velocity, MASS, COLORS[body_count])
+                    color = available_colors.pop(0)
+                    new_body = body.Body(position, velocity, MASS, color)
                     simulation.add_body(new_body)
 
     # drawing
