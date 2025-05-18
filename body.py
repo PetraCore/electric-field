@@ -4,8 +4,7 @@ import pygame.draw
 
 class Body:
     __COLOR = (0,0,0)
-    __RADIUS = 5
-    __PATH_RADIUS = __RADIUS / 3
+    __PATH_RADIUS = 1.5
     __PATH_LENGTH = 200
 
     def __init__(
@@ -13,12 +12,13 @@ class Body:
             position:tuple[float, float],
             velocity:tuple[float, float],
             mass:float,
+            radius:float,
             path_color:tuple[int, int, int] = __COLOR
     ):
         self.position = position
         self.last_position = (position[0] - velocity[0], position[1] - velocity[1])
         self.mass = mass
-        self.radius = self.__RADIUS
+        self.radius = radius
         self.path_color = path_color
         self.path = []
 
@@ -54,7 +54,7 @@ class Body:
             screen,
             self.__COLOR,
             (int(self.position[0]) - offset[0], int(self.position[1]) + offset[1]),
-            self.__RADIUS)
+            self.radius)
         for position in self.path:
             pygame.draw.circle(
                 screen,

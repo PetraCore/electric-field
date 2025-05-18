@@ -20,6 +20,8 @@ C_CAMERA_LEFT_ALT = pygame.K_LEFT
 C_CAMERA_RIGHT_ALT = pygame.K_RIGHT
 
 C_REMOVE_BODY = pygame.K_r
+C_INCREASE_MASS = pygame.K_m
+C_DECREASE_MASS = pygame.K_n
 
 # colors
 RED   = (255, 0, 0)
@@ -40,16 +42,21 @@ FPS = 120
 CAMERA_SPEED = 4
 GRAVITY = 9.8
 MASS = 10
+MIN_MASS = 10
+MASS_CHANGE_STEP = 1
+RADIUS = MASS/2
 MAX_BODIES = 7
 
 # initialize simulation
-body1 = body.Body((230, 422), (0,0), MASS, RED)
-body2 = body.Body((702, 530), (0,0), MASS, GREEN)
-body3 = body.Body((521, 274), (0,0), MASS, BLUE)
+body1 = body.Body((230, 422), (0,0), MASS, RADIUS, RED)
+body2 = body.Body((702, 530), (0,0), MASS, RADIUS, GREEN)
+body3 = body.Body((521, 274), (0,0), MASS, RADIUS, BLUE)
 simulation = simulation.Simulation(GRAVITY, [body1, body2, body3])
 offset_x = 0
 offset_y = 0
 available_colors = COLORS[3:]
+mass = MASS
+radius = mass / 2
 
 # simulation states
 spawning_body = False
@@ -89,6 +96,13 @@ while running:
         offset_x -= CAMERA_SPEED
     if keys[C_CAMERA_RIGHT] or keys[C_CAMERA_RIGHT_ALT]:
         offset_x += CAMERA_SPEED
+    if keys[C_INCREASE_MASS]:
+        mass += MASS_CHANGE_STEP
+        radius = mass / 2
+    if keys[C_DECREASE_MASS]:
+        mass -= MASS_CHANGE_STEP
+        mass = max(mass, MIN_MASS)
+        radius = mass / 2
 
     # poll for events
     for event in pygame.event.get():
@@ -128,7 +142,7 @@ while running:
                     velocity = ((mouse_x - prev_mouse_x)/200, (mouse_y - prev_mouse_y)/200)
                     color = available_colors.pop(0)
 
-                    new_body = body.Body(position, velocity, MASS, color)
+                    new_body = body.Body(position, velocity, mass, radius, color)
                     simulation.add_body(new_body)
 
                     bodies_available = len(simulation.bodies) < MAX_BODIES
@@ -147,9 +161,9 @@ while running:
     # body preview
     if bodies_available:
         if not spawning_body:
-            pygame.draw.circle(screen, GREY, (mouse_x, mouse_y), 5)
+            pygame.draw.circle(screen, GREY, (mouse_x, mouse_y), radius)
         else:
-            pygame.draw.circle(screen, GREY, (prev_mouse_x, prev_mouse_y), 5)
+            pygame.draw.circle(screen, GREY, (prev_mouse_x, prev_mouse_y), radius)
             pygame.draw.line(screen, GREY, (prev_mouse_x, prev_mouse_y), (mouse_x, mouse_y), 2)
 
     # simulation
