@@ -9,9 +9,13 @@ import body
 
 class Simulation:
 
-    def __init__(self, electrical_constant: float, bodies: list[body.Body]):
+    def __init__(self, electrical_constant: float, bodies: list[body.Body], border: tuple[int, int]):
         self.electrical_constant = electrical_constant
         self.bodies = bodies
+        self.border_left = 0
+        self.border_right = border[0]
+        self.border_top = 0
+        self.border_bottom = border[1]
 
     def add_body(self, *bodies: body.Body) -> None:
         for body in bodies:
@@ -81,7 +85,47 @@ class Simulation:
         b1.last_position = tuple(r1)
         b2.last_position = tuple(r2)
 
+    @staticmethod
+    def border_collision(b1: body.Body, normal: tuple):
+        # normal: surface normal vector (eg. (1,0) - vertical , (0,1) - horizontal)
+        
+        # translate tuples to pygame vectors
+        r = pygame.math.Vector2(b1.position)
+        last_r = pygame.math.Vector2(b1.last_position)
+
+        # calculate velocity
+        v = r - last_r
+
+        # normalize surface normal vector
+        n = pygame.math.Vector2(normal)
+        if n.length_squared() == 0:
+            return
+        n = n.normalize()
+
+        # calculate new velocity
+        # v' = v - 2*(v·n)*n
+        new_v = v - 2 * v.dot(n) * n
+
+        # update positions
+        b1.position = tuple(r + new_v)
+        b1.last_position = tuple(r)
+
     def detect_collisions(self, b1: body.Body):
+
+        # border collisions
+        if (
+            b1.position[0] - b1.radius <= self.border_left or
+            b1.position[0] + b1.radius >= self.border_right
+        ):
+            self.border_collision(b1, (1,0))
+
+        if (
+            b1.position[1] - b1.radius <= self.border_top or
+            b1.position[1] + b1.radius >= self.border_bottom
+        ):
+            self.border_collision(b1, (0,1))
+
+        # body collisions
         for b2 in self.bodies:
             if b1 == b2:
                 continue
@@ -133,6 +177,6 @@ class Simulation:
             self.bodies[i].apply_force(net_forces[i])
             self.detect_collisions(self.bodies[i])
 
-    def draw(self, screen: pygame.Surface, offset: tuple[int, int]):
+    def draw(self, screen: pygame.Surface, offset: tuple[int, int] = (0,0)):
         for body in self.bodies:
             body.draw(screen, offset)

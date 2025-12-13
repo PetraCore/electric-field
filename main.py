@@ -9,16 +9,6 @@ import simulation
 C_QUIT = pygame.K_ESCAPE
 C_PAUSE = pygame.K_SPACE
 
-C_CAMERA_UP = pygame.K_w
-C_CAMERA_DOWN = pygame.K_s
-C_CAMERA_LEFT = pygame.K_a
-C_CAMERA_RIGHT = pygame.K_d
-
-C_CAMERA_UP_ALT = pygame.K_UP
-C_CAMERA_DOWN_ALT = pygame.K_DOWN
-C_CAMERA_LEFT_ALT = pygame.K_LEFT
-C_CAMERA_RIGHT_ALT = pygame.K_RIGHT
-
 C_REMOVE_BODY = pygame.K_r
 C_INCREASE_MASS = pygame.K_m
 C_DECREASE_MASS = pygame.K_n
@@ -45,9 +35,7 @@ MAX_BODIES = 7
 body1 = body.Body((230, 422), (0,0), MASS, CHARGE, RADIUS)
 body2 = body.Body((702, 530), (0,0), MASS, CHARGE, RADIUS)
 body3 = body.Body((521, 274), (0,0), MASS, CHARGE, RADIUS)
-simulation = simulation.Simulation(ELECTRICAL_CONSTANT, [body1, body2, body3])
-offset_x = 0
-offset_y = 0
+simulation = simulation.Simulation(ELECTRICAL_CONSTANT, [body1, body2, body3], (WIDTH, HEIGHT))
 mass = MASS
 charge = CHARGE
 radius = mass / 2
@@ -83,14 +71,6 @@ while running:
     keys = pygame.key.get_pressed()
     if keys[C_QUIT]:
         pygame.event.post(pygame.event.Event(pygame.QUIT))
-    if keys[C_CAMERA_UP] or keys[C_CAMERA_UP_ALT]:
-        offset_y += CAMERA_SPEED
-    if keys[C_CAMERA_DOWN] or keys[C_CAMERA_DOWN_ALT]:
-        offset_y -= CAMERA_SPEED
-    if keys[C_CAMERA_LEFT] or keys[C_CAMERA_LEFT_ALT]:
-        offset_x -= CAMERA_SPEED
-    if keys[C_CAMERA_RIGHT] or keys[C_CAMERA_RIGHT_ALT]:
-        offset_x += CAMERA_SPEED
     if keys[C_INCREASE_MASS]:
         mass += MASS_CHANGE_STEP
         radius = mass / 2
@@ -134,7 +114,7 @@ while running:
                         prev_mouse_x = mouse_x
                         prev_mouse_y = mouse_y
 
-                    position = (prev_mouse_x + offset_x, prev_mouse_y - offset_y)
+                    position = (prev_mouse_x, prev_mouse_y)
                     velocity = ((mouse_x - prev_mouse_x)/200, (mouse_y - prev_mouse_y)/200)
 
                     new_body = body.Body(position, velocity, mass, charge, radius)
@@ -144,11 +124,11 @@ while running:
 
     # drawing
     screen.fill("white")
-    simulation.draw(screen, (offset_x, offset_y))
+    simulation.draw(screen)
 
     # stats
     (mouse_x, mouse_y) = pygame.mouse.get_pos()
-    stats = f"BODY_COUNT: {len(simulation.bodies)}, X: {mouse_x + offset_x}, Y: {mouse_y - offset_y}"
+    stats = f"BODY_COUNT: {len(simulation.bodies)}, X: {mouse_x}, Y: {mouse_y}"
     msg_stats = small_font.render(stats, True, FONT_COLOR)
     pos_stats = msg_stats.get_rect(center=(msg_stats.get_width() // 2, msg_stats.get_height() // 2))
     screen.blit(msg_stats, pos_stats)
