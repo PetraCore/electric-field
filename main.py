@@ -40,22 +40,24 @@ WIDTH = 1280
 HEIGHT = 720
 FPS = 120
 CAMERA_SPEED = 4
-GRAVITY = 9.8
+ELECTRICAL_CONSTANT = 9.8
 MASS = 10
 MIN_MASS = 10
 MASS_CHANGE_STEP = 1
+CHARGE = 10
 RADIUS = MASS/2
 MAX_BODIES = 7
 
 # initialize simulation
-body1 = body.Body((230, 422), (0,0), MASS, RADIUS, RED)
-body2 = body.Body((702, 530), (0,0), MASS, RADIUS, GREEN)
-body3 = body.Body((521, 274), (0,0), MASS, RADIUS, BLUE)
-simulation = simulation.Simulation(GRAVITY, [body1, body2, body3])
+body1 = body.Body((230, 422), (0,0), MASS, CHARGE, RADIUS, RED)
+body2 = body.Body((702, 530), (0,0), MASS, CHARGE, RADIUS, GREEN)
+body3 = body.Body((521, 274), (0,0), MASS, CHARGE, RADIUS, BLUE)
+simulation = simulation.Simulation(ELECTRICAL_CONSTANT, [body1, body2, body3])
 offset_x = 0
 offset_y = 0
 available_colors = COLORS[3:]
 mass = MASS
+charge = CHARGE
 radius = mass / 2
 
 # simulation states
@@ -64,7 +66,7 @@ bodies_available = len(simulation.bodies) < MAX_BODIES
 
 # pygame setup
 icon = pygame.image.load("icon.svg")
-pygame.display.set_caption("N-Body Simulator")
+pygame.display.set_caption("Electric Field Simulator")
 pygame.display.set_icon(icon)
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -142,7 +144,7 @@ while running:
                     velocity = ((mouse_x - prev_mouse_x)/200, (mouse_y - prev_mouse_y)/200)
                     color = available_colors.pop(0)
 
-                    new_body = body.Body(position, velocity, mass, radius, color)
+                    new_body = body.Body(position, velocity, mass, charge, radius, color)
                     simulation.add_body(new_body)
 
                     bodies_available = len(simulation.bodies) < MAX_BODIES

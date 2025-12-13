@@ -12,12 +12,14 @@ class Body:
             position:tuple[float, float],
             velocity:tuple[float, float],
             mass:float,
+            charge:float,
             radius:float,
             path_color:tuple[int, int, int] = __COLOR
     ):
         self.position = position
         self.last_position = (position[0] - velocity[0], position[1] - velocity[1])
         self.mass = mass
+        self.charge = charge
         self.radius = radius
         self.path_color = path_color
         self.path = []
