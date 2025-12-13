@@ -4,6 +4,10 @@ import pygame.draw
 
 class Body:
     __COLOR = (0,0,0)
+    __COLOR_POSITIVE = (255,0,0)
+    __COLOR_NEGATIVE = (0,0,255)
+    __PATH_COLOR_POSITIVE = (254,133,28)
+    __PATH_COLOR_NEGATIVE = (108,174,253)
     __PATH_RADIUS = 1.5
     __PATH_LENGTH = 200
 
@@ -52,14 +56,25 @@ class Body:
         self.position = (pos_x, pos_y)
 
     def draw(self, screen: pygame.Surface, offset: tuple[int, int]):
+        
+        body_color = self.__COLOR
+        path_color = self.__COLOR
+
+        if (self.charge > 0):
+            body_color = self.__COLOR_POSITIVE
+            path_color = self.__PATH_COLOR_POSITIVE
+        elif (self.charge < 0):
+            body_color = self.__COLOR_NEGATIVE
+            path_color = self.__PATH_COLOR_NEGATIVE
+            
         pygame.draw.circle(
             screen,
-            self.__COLOR,
+            body_color,
             (int(self.position[0]) - offset[0], int(self.position[1]) + offset[1]),
             self.radius)
         for position in self.path:
             pygame.draw.circle(
                 screen,
-                self.path_color,
+                path_color,
                 (int(position[0]) - offset[0], int(position[1]) + offset[1]),
                 self.__PATH_RADIUS)

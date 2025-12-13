@@ -40,7 +40,7 @@ class Simulation:
             return 0,0
 
         # apply the formula
-        force = (self.electrical_constant * b1.charge * b2.charge) / (distance ** 2)
+        force = -(self.electrical_constant * b1.charge * b2.charge) / (distance ** 2)
 
         # get the x y force vectors
         angle = math.atan2(dy, dx)
