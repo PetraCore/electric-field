@@ -3,6 +3,7 @@ import pygame
 
 # internal modules
 import body
+import vector_field
 import simulation
 
 # controls
@@ -35,6 +36,8 @@ MAX_BODIES = 7
 body1 = body.Body((230, 422), (0,0), MASS, CHARGE, RADIUS)
 body2 = body.Body((702, 530), (0,0), MASS, CHARGE, RADIUS)
 body3 = body.Body((521, 274), (0,0), MASS, CHARGE, RADIUS)
+spacing = 50
+electric_field = vector_field.VectorField(WIDTH - 2 * spacing, HEIGHT - 2 * spacing, spacing, (spacing, spacing))
 simulation = simulation.Simulation(ELECTRICAL_CONSTANT, [body1, body2, body3], (WIDTH, HEIGHT))
 mass = MASS
 charge = CHARGE
@@ -124,6 +127,7 @@ while running:
 
     # drawing
     screen.fill("white")
+    electric_field.draw(screen)
     simulation.draw(screen)
 
     # stats
