@@ -60,10 +60,10 @@ class Body:
         body_color = self.__COLOR
         path_color = self.__COLOR
 
-        if (self.charge > 0):
+        if self.charge > 0:
             body_color = self.__COLOR_POSITIVE
             path_color = self.__PATH_COLOR_POSITIVE
-        elif (self.charge < 0):
+        elif self.charge < 0:
             body_color = self.__COLOR_NEGATIVE
             path_color = self.__PATH_COLOR_NEGATIVE
             

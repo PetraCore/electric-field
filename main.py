@@ -30,6 +30,7 @@ MASS = 10
 MIN_MASS = 10
 MASS_CHANGE_STEP = 1
 CHARGE_CHANGE_STEP = 1
+MIN_CHARGE = CHARGE_CHANGE_STEP
 CHARGE = 10
 RADIUS = MASS/2
 MAX_BODIES = 7
@@ -87,24 +88,32 @@ while running:
     keys = pygame.key.get_pressed()
     if keys[C_QUIT]:
         pygame.event.post(pygame.event.Event(pygame.QUIT))
+
     if keys[C_INCREASE_MASS]:
         mass += MASS_CHANGE_STEP
+        radius = mass / 2
+
         if charge_positive:
             charge += CHARGE_CHANGE_STEP
         else:
             charge -= CHARGE_CHANGE_STEP
-        radius = mass / 2
+
     if keys[C_DECREASE_MASS]:
         mass -= MASS_CHANGE_STEP
         mass = max(mass, MIN_MASS)
-        if charge_positive:
-            if charge - CHARGE_CHANGE_STEP >= 0:
-                charge -= CHARGE_CHANGE_STEP
-        else:
-            if charge + CHARGE_CHANGE_STEP <= 0:
-                charge += CHARGE_CHANGE_STEP
-
         radius = mass / 2
+
+        if charge_positive:
+            if charge - CHARGE_CHANGE_STEP >= MIN_CHARGE:
+                charge -= CHARGE_CHANGE_STEP
+            else:
+                charge = MIN_CHARGE
+        else:
+            if charge + CHARGE_CHANGE_STEP <= -MIN_CHARGE:
+                charge += CHARGE_CHANGE_STEP
+            else:
+                charge = -MIN_CHARGE
+
 
     # poll for events
     for event in pygame.event.get():
@@ -116,6 +125,7 @@ while running:
             case pygame.KEYDOWN:
                 if event.key == C_PAUSE:
                     paused = not paused
+
                 if event.key == C_CHANGE_CHARGE:
                     charge_positive = not charge_positive
                     charge *= -1
@@ -123,7 +133,6 @@ while running:
                         body_preview_color = LIGHT_RED
                     else:
                         body_preview_color = LIGHT_BLUE
-
 
                 if event.key == C_REMOVE_BODY:
                     removed = simulation.remove_body()
