@@ -23,7 +23,6 @@ GREY = (128,128,128,128)
 WIDTH = 1280
 HEIGHT = 720
 FPS = 120
-CAMERA_SPEED = 4
 ELECTRICAL_CONSTANT = 9.8
 MASS = 10
 MIN_MASS = 10
@@ -31,14 +30,24 @@ MASS_CHANGE_STEP = 1
 CHARGE = 10
 RADIUS = MASS/2
 MAX_BODIES = 7
+VECTOR_SPACING = 60
 
 # initialize simulation
 body1 = body.Body((230, 422), (0,0), MASS, CHARGE, RADIUS)
 body2 = body.Body((702, 530), (0,0), MASS, CHARGE, RADIUS)
 body3 = body.Body((521, 274), (0,0), MASS, CHARGE, RADIUS)
-spacing = 50
-electric_field = vector_field.VectorField(WIDTH - 2 * spacing, HEIGHT - 2 * spacing, spacing, (spacing, spacing))
-simulation = simulation.Simulation(ELECTRICAL_CONSTANT, [body1, body2, body3], (WIDTH, HEIGHT))
+electric_field = vector_field.VectorField(
+    WIDTH,
+    HEIGHT,
+    VECTOR_SPACING,
+    ((VECTOR_SPACING + WIDTH % VECTOR_SPACING)/2, (VECTOR_SPACING + HEIGHT % VECTOR_SPACING)/2)
+)
+simulation = simulation.Simulation(
+    ELECTRICAL_CONSTANT,
+    [body1, body2, body3],
+    electric_field,
+    (WIDTH, HEIGHT)
+)
 mass = MASS
 charge = CHARGE
 radius = mass / 2

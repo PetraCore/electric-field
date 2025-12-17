@@ -5,13 +5,20 @@ import math
 
 # internal modules
 import body
+import vector_field
 
 
 class Simulation:
 
-    def __init__(self, electrical_constant: float, bodies: list[body.Body], border: tuple[int, int]):
+    def __init__(self,
+            electrical_constant: float,
+            bodies: list[body.Body],
+            electric_field: vector_field.VectorField,
+            border: tuple[int, int]
+        ):
         self.electrical_constant = electrical_constant
         self.bodies = bodies
+        self.electric_field = electric_field
         self.border_left = 0
         self.border_right = border[0]
         self.border_top = 0
@@ -167,6 +174,16 @@ class Simulation:
 
         return net_forces
 
+    def update_electric_field(self):
+        for vector in self.electric_field.vectors:
+            test_charge = body.Body(vector.position, (0, 0), 0, 1, 0)
+
+            net_force = (0, 0)
+            for b in self.bodies:
+                net_force = self.calculate_net_force(test_charge, self.calculate_electrical_force)
+
+            vector.apply_force(pygame.Vector2(net_force))
+
     def step (self):
         # calculate each force before moving bodies
         net_forces = self.calculate_net_forces(self.calculate_electrical_force)
@@ -176,6 +193,7 @@ class Simulation:
         for i in range(length):
             self.bodies[i].apply_force(net_forces[i])
             self.detect_collisions(self.bodies[i])
+        self.update_electric_field()
 
     def draw(self, screen: pygame.Surface, offset: tuple[int, int] = (0,0)):
         for body in self.bodies:

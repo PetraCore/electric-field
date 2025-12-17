@@ -22,8 +22,8 @@ class VectorField:
 
         self.vectors: list[vector.Vector] = []
 
-        for i in range(columns+1):
-            for j in range(rows+1):
+        for i in range(columns):
+            for j in range(rows):
                 pos_x = i * spacing + position[0]
                 pos_y = j * spacing + position[1]
                 self.vectors.append(vector.Vector((pos_x, pos_y), -90))
