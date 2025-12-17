@@ -29,6 +29,7 @@ ELECTRICAL_CONSTANT = 9.8
 MASS = 10
 MIN_MASS = 10
 MASS_CHANGE_STEP = 1
+CHARGE_CHANGE_STEP = 1
 CHARGE = 10
 RADIUS = MASS/2
 MAX_BODIES = 7
@@ -88,10 +89,21 @@ while running:
         pygame.event.post(pygame.event.Event(pygame.QUIT))
     if keys[C_INCREASE_MASS]:
         mass += MASS_CHANGE_STEP
+        if charge_positive:
+            charge += CHARGE_CHANGE_STEP
+        else:
+            charge -= CHARGE_CHANGE_STEP
         radius = mass / 2
     if keys[C_DECREASE_MASS]:
         mass -= MASS_CHANGE_STEP
         mass = max(mass, MIN_MASS)
+        if charge_positive:
+            if charge - CHARGE_CHANGE_STEP >= 0:
+                charge -= CHARGE_CHANGE_STEP
+        else:
+            if charge + CHARGE_CHANGE_STEP <= 0:
+                charge += CHARGE_CHANGE_STEP
+
         radius = mass / 2
 
     # poll for events
