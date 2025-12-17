@@ -16,8 +16,10 @@ C_DECREASE_MASS = pygame.K_n
 C_CHANGE_CHARGE = pygame.K_c
 
 # colors
-BLACK = (0,0,0)
+BLACK = (0, 0, 0)
 GREY = (128,128,128,128)
+LIGHT_RED = (252, 201, 201)
+LIGHT_BLUE = (191, 191, 255)
 
 # simulation constants
 WIDTH = 1280
@@ -66,6 +68,7 @@ clock = pygame.time.Clock()
 running = True
 paused = False
 charge_positive = True
+body_preview_color = LIGHT_RED
 
 # pygame messages setup
 FONT_COLOR = BLACK
@@ -102,7 +105,14 @@ while running:
                 if event.key == C_PAUSE:
                     paused = not paused
                 if event.key == C_CHANGE_CHARGE:
+                    charge_positive = not charge_positive
                     charge *= -1
+                    if charge_positive:
+                        body_preview_color = LIGHT_RED
+                    else:
+                        body_preview_color = LIGHT_BLUE
+
+
                 if event.key == C_REMOVE_BODY:
                     removed = simulation.remove_body()
                     if removed is not None:
@@ -149,10 +159,10 @@ while running:
     # body preview
     if bodies_available:
         if not spawning_body:
-            pygame.draw.circle(screen, GREY, (mouse_x, mouse_y), radius)
+            pygame.draw.circle(screen, body_preview_color, (mouse_x, mouse_y), radius)
         else:
-            pygame.draw.circle(screen, GREY, (prev_mouse_x, prev_mouse_y), radius)
-            pygame.draw.line(screen, GREY, (prev_mouse_x, prev_mouse_y), (mouse_x, mouse_y), 2)
+            pygame.draw.circle(screen, body_preview_color, (prev_mouse_x, prev_mouse_y), radius)
+            pygame.draw.line(screen, body_preview_color, (prev_mouse_x, prev_mouse_y), (mouse_x, mouse_y), 2)
 
     # simulation
     if not paused:
