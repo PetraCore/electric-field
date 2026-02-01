@@ -1,17 +1,19 @@
 # Opis
-Projekt pierwotnie skupiający się na symulowaniu problemu trzech ciał.
-Może on jednak symulować do siedmiu ciał jednocześnie (potencjalnie więcej
-jeżeli się zdejmie ograniczenie w kodzie). Dobrze sprawdza się również
-w symulowaniu zderzeń sprężystch.
+
+Symulator pola elektrycznego napisany w pygame. Ma wiele funkcji bliźniaczych
+z moim poprzednim projektem N_Body_Problem, gdyż rozbudowuje jego kod
+o dodatkową funkcjonalność, pozbywając się jednocześnie rzeczy nadmiarowych.
+Najprościej mówiąc, jest to side-grade.
 
 ## Sterowanie
-| Przycisk                             | Funkcja                            |
-|--------------------------------------|------------------------------------|
-| wsad / strzałki                      | sterowanie kamerą                  |
-| lewy przycisk myszy                  | stworzenie nowego ciała            |
-| przytrzymanie i przeciągnięcie myszą | ustawianie prędkości nowego ciała  |
-| r                                    | usunięcie ciała                    |
-| m                                    | zwiększenie masy nowego ciała      |
-| n                                    | zmniejszenie masy nowego ciała     |
-| spacja                               | zatrzymanie / wznowienie symulacji |
-| escape                               | wyjście z programu                 |
+
+| Przycisk                             | Funkcja                                  |
+| ------------------------------------ | ---------------------------------------- |
+| lewy przycisk myszy                  | stworzenie nowego ciała                  |
+| przytrzymanie i przeciągnięcie myszą | ustawianie prędkości nowego ciała        |
+| r                                    | usunięcie ciała                          |
+| m                                    | zwiększenie masy i ładunku nowego ciała  |
+| n                                    | zmniejszenie masy i ładunku nowego ciała |
+| c                                    | zmiana znaku ładunku ciała               |
+| spacja                               | zatrzymanie / wznowienie symulacji       |
+| escape                               | wyjście z programu                       |
